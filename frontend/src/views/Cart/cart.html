@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giỏ hàng — OX En Provence</title>
+<link rel="stylesheet" href="../../assets/css/styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Montserrat',sans-serif;background:#070707;color:#f3e9d6;min-height:100vh}
+a{text-decoration:none;color:inherit}
+
+/* ─ HEADER ─ */
+.cart-header-bar{background:linear-gradient(180deg,#0b0b0b,#0f0f0f);border-bottom:1px solid rgba(235,195,81,0.06);padding:0 40px;display:flex;justify-content:space-between;align-items:center;height:65px;position:sticky;top:0;z-index:100;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+.cart-header-logo a{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;letter-spacing:4px;color:#f7e9cf}
+.cart-header-logo span{font-size:8px;letter-spacing:3px;color:rgba(255,255,255,0.35);font-family:'Montserrat',sans-serif;display:block}
+.cart-header-right{display:flex;align-items:center;gap:24px}
+.cart-header-right a,.cart-header-right button.cart-user-btn{color:rgba(255,255,255,0.65);font-size:13px;display:flex;align-items:center;gap:6px;transition:color .25s;background:none;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;padding:0}
+.cart-header-right a:hover,.cart-header-right button.cart-user-btn:hover{color:#EBC351}
+.cart-header-right a.active-link{color:#f7e9cf;font-weight:600}
+/* Account dropdown */
+#cart-account-dropdown{position:fixed;top:70px;right:16px;background:#1a1a1a;border:1px solid rgba(235,195,81,0.2);border-radius:12px;padding:8px;z-index:9999;box-shadow:0 16px 40px rgba(0,0,0,0.6);min-width:200px;font-family:'Montserrat',sans-serif;display:none}
+#cart-account-dropdown.open{display:block}
+#cart-account-dropdown .dd-header{padding:12px 16px 10px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:6px}
+#cart-account-dropdown .dd-name{font-size:13px;color:#EBC351;font-weight:600;margin-top:2px}
+#cart-account-dropdown .dd-email{font-size:11px;color:rgba(255,255,255,0.3);margin-top:1px}
+#cart-account-dropdown .dd-item{display:flex;align-items:center;gap:10px;padding:10px 16px;color:rgba(255,255,255,0.7);text-decoration:none;border-radius:8px;font-size:13px;transition:background .2s;cursor:pointer;background:transparent;border:none;width:100%;font-family:'Montserrat',sans-serif}
+#cart-account-dropdown .dd-item:hover{background:rgba(255,255,255,0.06)}
+#cart-account-dropdown .dd-item i{width:16px;color:#EBC351}
+#cart-account-dropdown .dd-item.logout{color:rgba(255,100,100,0.8)}
+#cart-account-dropdown .dd-item.logout:hover{background:rgba(255,100,100,0.08)}
+#cart-account-dropdown .dd-item.logout i{color:rgba(255,100,100,0.8)}
+
+/* ─ STEPS ─ */
+.cart-steps{background:transparent;border-bottom:1px solid rgba(255,255,255,0.02);padding:18px 40px}
+.steps-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:0}
+.step{display:flex;align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,0.45);font-weight:500}
+.step.active{color:#f7e9cf}
+.step.done{color:#EBC351}
+.step-num{width:30px;height:30px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;transition:all .3s}
+.step.active .step-num{background:#111;border-color:#111;color:#f7e9cf}
+.step.done .step-num{background:#EBC351;border-color:#EBC351;color:#000}
+.step-line{flex:1;height:1px;background:rgba(255,255,255,0.03);margin:0 14px;max-width:100px}
+.step-line.done{background:#EBC351}
+
+/* ─ PAGE LAYOUT ─ */
+.cart-page{max-width:1100px;margin:0 auto;padding:36px 20px 60px;display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start}
+
+/* ─ CART ITEMS ─ */
+.cart-items-box{background:linear-gradient(180deg,#0f0f0f,#121212);border-radius:12px;border:1px solid rgba(235,195,81,0.06);overflow:hidden}
+.cart-items-header{padding:22px 28px;border-bottom:1px solid rgba(255,255,255,0.03);display:flex;justify-content:space-between;align-items:center}
+.cart-items-header h2{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#f7e9cf}
+.cart-items-header span{font-size:13px;color:rgba(255,255,255,0.6)}
+.clear-all-btn{background:none;border:none;font-size:12px;color:rgba(255,255,255,0.45);cursor:pointer;display:flex;align-items:center;gap:5px;transition:color .3s;font-family:'Montserrat',sans-serif}
+.clear-all-btn:hover{color:#EBC351}
+
+/* ─ CART ITEM ─ */
+.cart-item-new{display:flex;align-items:center;gap:18px;padding:20px 28px;border-bottom:1px solid rgba(255,255,255,0.02);transition:background .2s}
+.cart-item-new:last-child{border-bottom:none}
+.cart-item-new:hover{background:rgba(235,195,81,0.02)}
+.cart-item-new-img{width:88px;height:88px;border:1px solid rgba(255,255,255,0.03);border-radius:8px;object-fit:contain;padding:8px;flex-shrink:0;background:linear-gradient(180deg,#0b0b0b,#121212)}
+.cart-item-new-info{flex:1;min-width:0}
+.cart-item-new-brand{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#EBC351;font-weight:600;margin-bottom:4px}
+.cart-item-new-name{font-size:14px;font-weight:600;color:#f3e9d6;line-height:1.4;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cart-item-new-variant{font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:10px}
+.cart-item-new-qty{display:flex;align-items:center;border:1px solid rgba(255,255,255,0.03);border-radius:6px;overflow:hidden;width:100px}
+.cart-item-new-qty button{background:transparent;border:none;width:30px;height:30px;font-size:16px;cursor:pointer;color:rgba(255,255,255,0.75);transition:background .2s}
+.cart-item-new-qty button:hover{background:rgba(255,255,255,0.03)}
+.cart-item-new-qty input{width:40px;height:30px;border:none;border-left:1px solid rgba(255,255,255,0.03);border-right:1px solid rgba(255,255,255,0.03);text-align:center;font-size:14px;font-weight:600;color:#f7e9cf;font-family:'Montserrat',sans-serif;background:transparent}
+.cart-item-new-price{text-align:right;flex-shrink:0}
+.cart-item-new-price .price-current{font-size:16px;font-weight:700;color:#f7e9cf;margin-bottom:4px}
+.cart-item-new-price .price-original{font-size:12px;color:rgba(255,255,255,0.35);text-decoration:line-through}
+.cart-remove-btn{background:none;border:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,0.45);transition:all .3s;flex-shrink:0}
+.cart-remove-btn:hover{background:rgba(235,195,81,0.08);color:#e74c3c}
+
+/* ─ COUPON ─ */
+.cart-coupon{padding:16px 28px;border-top:1px solid rgba(255,255,255,0.02);background:linear-gradient(180deg,#0f0f0f,#121212);display:flex;gap:10px}
+.coupon-input{flex:1;padding:11px 16px;border:1px solid rgba(255,255,255,0.03);border-radius:6px;font-size:13px;font-family:'Montserrat',sans-serif;outline:none;transition:border-color .3s;background:transparent;color:#f3e9d6}
+.coupon-input:focus{border-color:#EBC351;box-shadow:0 6px 20px rgba(235,195,81,0.06)}
+.coupon-btn{padding:11px 20px;background:linear-gradient(135deg,#EBC351,#D8AD30);color:#111;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Montserrat',sans-serif;transition:transform .15s;white-space:nowrap}
+.coupon-btn:hover{transform:translateY(-1px)}
+
+/* ─ PAYMENT METHOD STYLING ─ */
+input[name="payment-method"]:checked + span { color: #EBC351; font-weight: 700; }
+input[name="payment-method"]:checked + div,
+input[name="payment-method"]:checked + span { color: #EBC351; }
+label:has(input[name="payment-method"]:checked) { border-color: #EBC351 !important; background: rgba(235, 195, 81, 0.05); }
+
+
+/* ─ EMPTY STATE ─ */
+.cart-empty{padding:70px 28px;text-align:center}
+.cart-empty i{font-size:56px;color:rgba(255,255,255,0.08);margin-bottom:20px}
+.cart-empty h3{font-family:'Playfair Display',serif;font-size:24px;color:rgba(255,255,255,0.5);margin-bottom:10px}
+.cart-empty p{font-size:14px;color:rgba(255,255,255,0.45);margin-bottom:28px}
+.cart-empty a{display:inline-block;padding:13px 28px;background:linear-gradient(135deg,#EBC351,#D8AD30);color:#111;border-radius:6px;font-size:13px;font-weight:600;letter-spacing:.5px}
+
+/* ─ SUMMARY BOX ─ */
+.cart-summary-box{background:linear-gradient(180deg,#0b0b0b,#0f0f0f);border-radius:12px;border:1px solid rgba(235,195,81,0.06);padding:28px;position:sticky;top:100px}
+.summary-heading{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#f7e9cf;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,0.03)}
+.sum-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:14px}
+.sum-row span:first-child{color:rgba(255,255,255,0.6)}
+.sum-row span:last-child{color:#f7e9cf;font-weight:500}
+.sum-row.discount span:last-child{color:#f7e9cf;font-weight:600}
+.sum-divider{height:1px;background:rgba(255,255,255,0.03);margin:16px 0}
+.sum-row.total{font-size:16px;font-weight:700}
+.sum-row.total span:first-child{color:#f7e9cf}
+.sum-row.total span:last-child{font-size:20px;color:#EBC351}
+
+/* ─ CHECKOUT BUTTON ─ */
+.checkout-btn-new{display:block;width:100%;padding:15px;background:linear-gradient(135deg,#EBC351,#D8AD30);color:#111;border:none;border-radius:8px;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin:20px 0 12px;transition:all .3s;text-align:center;font-family:'Montserrat',sans-serif}
+.checkout-btn-new:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(235,195,81,0.18)}
+.continue-link{display:block;text-align:center;font-size:13px;color:rgba(255,255,255,0.6);cursor:pointer;transition:color .3s}
+.continue-link:hover{color:#EBC351}
+.continue-link i{margin-right:5px}
+
+/* ─ TRUST MINI ─ */
+.trust-mini{margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.02);display:flex;flex-direction:column;gap:10px}
+.trust-mini-item{display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(255,255,255,0.6)}
+.trust-mini-item i{color:#EBC351;font-size:14px;width:16px;text-align:center}
+
+/* ─ RECOMMENDED ─ */
+.recommended-section{margin-top:24px;background:linear-gradient(180deg,#0f0f0f,#121212);border-radius:12px;border:1px solid rgba(255,255,255,0.02);padding:24px 28px}
+.recommended-section h3{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:#f7e9cf;margin-bottom:20px}
+.rec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.rec-item{display:flex;gap:12px;padding:12px;border:1px solid rgba(255,255,255,0.03);border-radius:8px;cursor:pointer;transition:all .3s}
+.rec-item:hover{border-color:#EBC351;box-shadow:0 6px 18px rgba(235,195,81,.08)}
+.rec-item img{width:56px;height:56px;object-fit:contain;border-radius:6px;border:1px solid rgba(255,255,255,0.03);padding:4px;flex-shrink:0}
+.rec-item-info{flex:1;min-width:0}
+.rec-item-name{font-size:12px;font-weight:500;color:#f3e9d6;line-height:1.3;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rec-item-price{font-size:13px;font-weight:700;color:#f7e9cf}
+.rec-add-btn{background:linear-gradient(135deg,#EBC351,#D8AD30);color:#111;border:none;width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:14px;transition:background .3s;align-self:center}
+.rec-add-btn:hover{transform:translateY(-2px)}
+
+@media(max-width:900px){
+.cart-page{grid-template-columns:1fr}
+.cart-summary-box{position:static}
+.rec-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:540px){
+.cart-header-bar{padding:0 16px}
+.cart-steps{padding:14px 16px}
+.cart-page{padding:20px 12px 40px}
+.cart-item-new{padding:16px}
+.cart-coupon{padding:12px 16px}
+.recommended-section,.cart-items-box{padding:20px 16px}
+.cart-items-header{padding:18px 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="cart-header-bar">
+    <div class="cart-header-logo">
+        <a href="../../../index.html">OX<span>EN PROVENCE</span></a>
+    </div>
+    <div class="cart-header-right">
+        <a href="../../../index.html"><i class="fas fa-home"></i> Trang chủ</a>
+        <button class="cart-user-btn" id="cart-user-btn" onclick="toggleCartAccountDropdown()"><i class="far fa-user"></i> <span id="cart-user-label">Tài khoản</span></button>
+        <a href="cart.html" class="active-link"><i class="fas fa-shopping-bag"></i> Giỏ hàng (<span id="cart-header-count">0</span>)</a>
+    </div>
+    <!-- Account Dropdown -->
+    <div id="cart-account-dropdown">
+        <div class="dd-header">
+            <div style="font-size:12px;color:rgba(255,255,255,0.4);">Đăng nhập với</div>
+            <div class="dd-name" id="cart-dd-name"></div>
+            <div class="dd-email" id="cart-dd-email"></div>
+        </div>
+        <a href="src/views/Orders/orders.html" class="dd-item" id="cart-dd-orders-link"><i class="fas fa-box"></i> Đơn hàng của tôi</a>
+        <div class="dd-item logout" onclick="doCartLogout()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</div>
+    </div>
+</div>
+
+<!-- Steps -->
+<div class="cart-steps">
+    <div class="steps-inner">
+        <div class="step active">
+            <div class="step-num">1</div>
+            <span>Giỏ hàng</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step">
+            <div class="step-num">2</div>
+            <span>Thanh toán</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step">
+            <div class="step-num">3</div>
+            <span>Xác nhận</span>
+        </div>
+    </div>
+</div>
+
+<!-- Main -->
+<div class="cart-page">
+
+    <!-- Left: Items -->
+    <div>
+        <div class="cart-items-box">
+            <!-- Step 1: Cart Items List -->
+            <div id="cart-step1-view">
+                <div class="cart-items-header">
+                    <h2>Giỏ hàng của bạn</h2>
+                    <button class="clear-all-btn"><i class="fas fa-trash-alt"></i> Xóa tất cả</button>
+                </div>
+                
+                <!-- Items list dynamic insertion point -->
+
+                <!-- Coupon -->
+                <div id="cart-coupon-ref" class="cart-coupon">
+                    <input type="text" class="coupon-input" placeholder="Nhập mã giảm giá...">
+                    <button class="coupon-btn"><i class="fas fa-tag"></i> Áp dụng</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Checkout Customer Info Form -->
+            <div id="cart-step2-view" style="display: none; padding: 28px;">
+                <h2 style="font-family:'Playfair Display',serif; font-size:22px; font-weight:700; color:#111; margin-bottom:20px; border-bottom:1px solid #f0f0f0; padding-bottom:12px;">Thông tin giao hàng</h2>
+                <div style="display:flex; flex-direction:column; gap:16px;">
+                    <div>
+                        <label style="display:block; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#666; margin-bottom:6px;">Họ và tên <span style="color:#e74c3c">*</span></label>
+                        <input type="text" id="cust-name" style="width:100%; padding:12px; border:1px solid #e0e0e0; border-radius:6px; font-family:'Montserrat',sans-serif; font-size:14px; outline:none;" placeholder="Nhập họ và tên...">
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#666; margin-bottom:6px;">Số điện thoại <span style="color:#e74c3c">*</span></label>
+                            <input type="text" id="cust-phone" style="width:100%; padding:12px; border:1px solid #e0e0e0; border-radius:6px; font-family:'Montserrat',sans-serif; font-size:14px; outline:none;" placeholder="Nhập số điện thoại...">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#666; margin-bottom:6px;">Địa chỉ Email <span style="color:#e74c3c">*</span></label>
+                            <input type="email" id="cust-email" style="width:100%; padding:12px; border:1px solid #e0e0e0; border-radius:6px; font-family:'Montserrat',sans-serif; font-size:14px; outline:none;" placeholder="Nhập địa chỉ email...">
+                        </div>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#666; margin-bottom:6px;">Địa chỉ giao hàng <span style="color:#e74c3c">*</span></label>
+                        <textarea id="cust-address" style="width:100%; height:100px; padding:12px; border:1px solid #e0e0e0; border-radius:6px; font-family:'Montserrat',sans-serif; font-size:14px; outline:none; resize:none;" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố..."></textarea>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#666; margin-bottom:6px;">Phương thức thanh toán</label>
+                        <div style="display:flex; flex-direction:column; gap:12px; margin-top:8px;">
+                            <label style="display:flex; align-items:center; gap:10px; padding:14px; border:2px solid #EBC351; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; transition:all 0.3s;">
+                                <input type="radio" name="payment-method" value="COD" checked style="accent-color:#000;">
+                                <span>Thanh toán khi nhận hàng (COD)</span>
+                            </label>
+                            <label style="display:flex; align-items:center; gap:10px; padding:14px; border:2px solid #e0e0e0; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; transition:all 0.3s;" id="bank-transfer-label">
+                                <input type="radio" name="payment-method" value="BANK_TRANSFER" style="accent-color:#000;" onchange="onPaymentMethodChange()">
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <i class="fas fa-university" style="font-size:16px;"></i>
+                                        <div style="display:flex; flex-direction:column; gap:2px;">
+                                            <span>Chuyển khoản ngân hàng</span>
+                                            <span id="transfer-hint" onclick="showTransferInfo()" style="font-size:11px; font-weight:400; color:#888; cursor:pointer; text-decoration:underline;">Nhấp để xem mã QR</span>
+                                        </div>
+                                    </div>
+                                    <div id="transfer-info-box" style="display:none; margin-top:10px; padding:12px; background:rgba(255,255,255,0.04); border-radius:8px; border:1px solid rgba(255,255,255,0.04); color:#f3e9d6;">
+                                        <!-- Content injected by JS -->
+                                    </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="goToStep(1)" style="margin-top:20px; background:none; border:none; color:#888; font-size:13px; font-weight:600; cursor:pointer; font-family:'Montserrat',sans-serif; display:flex; align-items:center; gap:6px;"><i class="fas fa-arrow-left"></i> Quay lại giỏ hàng</button>
+            </div>
+
+            <!-- Step 3: Success Confirmation -->
+            <div id="cart-step3-view" style="display: none; padding: 50px 28px; text-align: center;">
+                <i class="fas fa-check-circle" style="font-size: 64px; color: #27ae60; margin-bottom: 24px;"></i>
+                <h2 style="font-family:'Playfair Display',serif; font-size:28px; font-weight:700; color:#111; margin-bottom:12px;">Đặt hàng thành công!</h2>
+                <p style="font-size: 15px; color: #666; max-width: 500px; margin: 0 auto 30px; line-height: 1.6;">Cảm ơn bạn đã mua sắm tại OX En Provence. Đơn hàng của bạn đã được tiếp nhận và đang được xử lý.</p>
+                <div id="success-order-info" style="background: #fdfcf9; border: 1px solid #f0edf0; border-radius: 8px; padding: 20px; max-width: 450px; margin: 0 auto 30px; text-align: left; font-size: 14px; line-height: 1.8; color: #333;">
+                    <!-- Dynamically populated success details -->
+                </div>
+                <a href="../../../index.html" style="display: inline-block; padding: 14px 32px; background: #000; color: #fff; border-radius: 6px; font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">Tiếp tục mua sắm</a>
+            </div>
+        </div>
+
+        <!-- Recommended -->
+        <div class="recommended-section">
+            <h3>Có thể bạn cũng thích</h3>
+            <div class="rec-grid">
+                <div class="rec-item">
+                    <img src="../../assets/images/grooming.jpg" alt="">
+                    <div class="rec-item-info">
+                        <div class="rec-item-name">Kem dưỡng da ban đêm Recovery</div>
+                        <div class="rec-item-price">320.000đ</div>
+                    </div>
+                    <button class="rec-add-btn"><i class="fas fa-plus"></i></button>
+                </div>
+                <div class="rec-item">
+                    <img src="../../assets/images/shaving.jpg" alt="">
+                    <div class="rec-item-info">
+                        <div class="rec-item-name">Gel cạo râu mềm mịn Sensitive</div>
+                        <div class="rec-item-price">185.000đ</div>
+                    </div>
+                    <button class="rec-add-btn"><i class="fas fa-plus"></i></button>
+                </div>
+                <div class="rec-item">
+                    <img src="../../assets/images/hair.jpg" alt="">
+                    <div class="rec-item-info">
+                        <div class="rec-item-name">Dầu gội sạch sâu Daily Clean</div>
+                        <div class="rec-item-price">240.000đ</div>
+                    </div>
+                    <button class="rec-add-btn"><i class="fas fa-plus"></i></button>
+                </div>
+                <div class="rec-item">
+                    <img src="../../assets/images/body.jpg" alt="">
+                    <div class="rec-item-info">
+                        <div class="rec-item-name">Sữa tắm dưỡng thể Men's Active</div>
+                        <div class="rec-item-price">160.000đ</div>
+                    </div>
+                    <button class="rec-add-btn"><i class="fas fa-plus"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Summary -->
+    <div class="cart-summary-box">
+        <div class="summary-heading">Tóm tắt đơn hàng</div>
+        <div class="sum-row"><span>Tạm tính (2 sản phẩm)</span><span>945.000đ</span></div>
+        <div class="sum-row discount"><span>Giảm giá</span><span>− 145.000đ</span></div>
+        <div class="sum-row"><span>Phí vận chuyển</span><span style="color:#27ae60;font-weight:600">Miễn phí</span></div>
+        <div class="sum-divider"></div>
+        <div class="sum-row total"><span>Tổng cộng</span><span>800.000đ</span></div>
+
+        <button class="checkout-btn-new">
+            <i class="fas fa-lock" style="margin-right:8px"></i> Thanh toán ngay
+        </button>
+        <a href="../../../index.html" class="continue-link">
+            <i class="fas fa-arrow-left"></i> Tiếp tục mua sắm
+        </a>
+
+        <div class="trust-mini">
+            <div class="trust-mini-item"><i class="fas fa-shield-alt"></i> Thanh toán an toàn — SSL 256-bit</div>
+            <div class="trust-mini-item"><i class="fas fa-undo-alt"></i> Đổi trả miễn phí trong 30 ngày</div>
+            <div class="trust-mini-item"><i class="fas fa-truck"></i> Miễn phí ship cho đơn từ 500k</div>
+            <div class="trust-mini-item"><i class="fas fa-headset"></i> Hỗ trợ 24/7 · 1800 6868</div>
+        </div>
+    </div>
+</div>
+
+<script src="../../utils/api.js"></script>
+<!-- Bank transfer UI removed per request -->
+<script>
+// ── Account Dropdown ──────────────────────────────────────────────
+function initCartAccountUI() {
+    const user = (typeof Auth !== 'undefined') ? Auth.getUser() : null;
+    const label = document.getElementById('cart-user-label');
+    const ddName = document.getElementById('cart-dd-name');
+    const ddEmail = document.getElementById('cart-dd-email');
+    const ordersLink = document.getElementById('cart-dd-orders-link');
+
+    if (user) {
+        if (label) label.textContent = user.name || user.email.split('@')[0];
+        if (ddName) ddName.textContent = user.name || user.email.split('@')[0];
+        if (ddEmail) ddEmail.textContent = user.email || '';
+    } else {
+        if (label) label.textContent = 'Tài khoản';
+    }
+
+    // Fix orders link path relative to cart page
+    if (ordersLink) ordersLink.href = '../Orders/orders.html';
+}
+
+function toggleCartAccountDropdown() {
+    if (typeof Auth !== 'undefined' && Auth.isLoggedIn()) {
+        const dd = document.getElementById('cart-account-dropdown');
+        if (!dd) return;
+        dd.classList.toggle('open');
+        // Close on outside click
+        if (dd.classList.contains('open')) {
+            setTimeout(() => {
+                document.addEventListener('click', function closeDD(e) {
+                    if (!dd.contains(e.target) && e.target.id !== 'cart-user-btn') {
+                        dd.classList.remove('open');
+                        document.removeEventListener('click', closeDD);
+                    }
+                });
+            }, 50);
+        }
+    } else {
+        // Not logged in → go to login page
+        window.location.href = '../Auth/login.html';
+    }
+}
+
+function doCartLogout() {
+    if (typeof Auth !== 'undefined') Auth.logout();
+    window.location.href = '../../../index.html';
+}
+
+// Update header cart count badge
+function updateCartHeaderCount(count) {
+    const el = document.getElementById('cart-header-count');
+    if (el) el.textContent = count;
+}
+</script>
+<script>
+const formatCurrency = (n) => new Intl.NumberFormat('vi-VN').format(n) + 'đ';
+let currentStep = 1;
+
+async function loadCart() {
+    const itemsBox = document.querySelector('.cart-items-box');
+    const cartStep1 = document.getElementById('cart-step1-view');
+    const countEl = document.querySelector('.cart-items-header span');
+
+    try {
+        const items = await Cart.getCart();
+
+        if (items.length === 0) {
+            cartStep1.innerHTML = `
+                <div class="cart-empty">
+                    <i class="fas fa-shopping-bag"></i>
+                    <h3>Giỏ hàng trống</h3>
+                    <p>Hãy khám phá các sản phẩm tuyệt vời của chúng tôi.</p>
+                    <a href="../../../index.html">Tiếp tục mua sắm</a>
+                </div>`;
+            updateSummary(0, 0);
+            return;
+        }
+
+        if (countEl) countEl.textContent = `${items.length} sản phẩm`;
+
+        // Clear old items
+        cartStep1.querySelectorAll('.cart-item-new').forEach(el => el.remove());
+
+        const coupon = document.getElementById('cart-coupon-ref');
+
+        let subtotal = 0;
+        items.forEach(item => {
+            const price = item.products?.price ? parseFloat(item.products.price) : 0;
+            const lineTotal = price * item.quantity;
+            subtotal += lineTotal;
+            const imgUrl = getImageUrl(item.products?.image_url || '/src/assets/images/main.png');
+            const brand = item.products?.brands?.name || '';
+
+            const div = document.createElement('div');
+            div.className = 'cart-item-new';
+            div.id = `cart-item-${item.id}`;
+            div.innerHTML = `
+                <img src="${imgUrl}" alt="${item.products?.name || ''}" class="cart-item-new-img" onerror="this.src='/src/assets/images/main.png'">
+                <div class="cart-item-new-info">
+                    ${brand ? `<div class="cart-item-new-brand">${brand}</div>` : ''}
+                    <div class="cart-item-new-name">${item.products?.name || 'Sản phẩm'}</div>
+                    <div class="cart-item-new-variant">Mặc định</div>
+                    <div class="cart-item-new-qty">
+                        <button onclick="updateQty(${item.id}, ${item.quantity - 1})">−</button>
+                        <input type="text" value="${item.quantity}" id="qty-${item.id}" readonly>
+                        <button onclick="updateQty(${item.id}, ${item.quantity + 1})">+</button>
+                    </div>
+                </div>
+                <div class="cart-item-new-price">
+                    <div class="price-current" id="price-${item.id}">${formatCurrency(lineTotal)}</div>
+                    <div style="font-size:11px;color:#aaa;margin-top:2px;">${formatCurrency(price)} / sp</div>
+                </div>
+                <button class="cart-remove-btn" onclick="deleteItem(${item.id})" title="Xóa">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+
+            // Insert before coupon section
+            if (coupon) cartStep1.insertBefore(div, coupon);
+            else cartStep1.appendChild(div);
+        });
+
+        updateSummary(subtotal, items.length);
+    } catch (err) {
+        cartStep1.innerHTML = `<div class="cart-empty"><i class="fas fa-exclamation-triangle" style="color:#e74c3c;"></i><h3>Lỗi kết nối</h3><p>${err.message}</p></div>`;
+    }
+}
+
+function updateSummary(subtotal, count) {
+    const ship = subtotal >= 500000 ? 0 : 30000;
+    const total = subtotal + ship;
+    const summaryBox = document.querySelector('.cart-summary-box');
+    if (!summaryBox) return;
+    summaryBox.querySelector('.sum-row:nth-child(2) span:last-child').textContent = formatCurrency(subtotal);
+    const shipEl = summaryBox.querySelector('.sum-row:nth-child(3) span:last-child');
+    if (shipEl) { shipEl.textContent = ship === 0 ? 'Miễn phí' : formatCurrency(ship); shipEl.style.color = ship === 0 ? '#27ae60' : '#111'; }
+    summaryBox.querySelector('.sum-row.total span:last-child').textContent = formatCurrency(total);
+    // Update heading
+    const countEl = document.querySelector('.cart-items-header span');
+    if (countEl) countEl.textContent = `${count} sản phẩm`;
+
+    // Update header badge
+    updateCartHeaderCount(count);
+
+    // Disable checkout button if count is 0
+    const checkoutBtn = document.querySelector('.checkout-btn-new');
+    if (checkoutBtn && currentStep === 1) {
+        if (count === 0) {
+            checkoutBtn.disabled = true;
+            checkoutBtn.style.opacity = '0.5';
+            checkoutBtn.style.cursor = 'not-allowed';
+        } else {
+            checkoutBtn.disabled = false;
+            checkoutBtn.style.opacity = '1';
+            checkoutBtn.style.cursor = 'pointer';
+        }
+    }
+}
+
+async function updateQty(cartItemId, newQty) {
+    if (newQty < 1) { await deleteItem(cartItemId); return; }
+    try {
+        await Cart.updateItem(cartItemId, newQty);
+        await loadCart();
+    } catch (err) { alert(err.message); }
+}
+
+async function deleteItem(cartItemId) {
+    const el = document.getElementById(`cart-item-${cartItemId}`);
+    if (el) { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }
+    try {
+        await Cart.removeItem(cartItemId);
+        await loadCart();
+    } catch (err) { alert(err.message); }
+}
+
+function updateStepUI() {
+    const step1View = document.getElementById('cart-step1-view');
+    const step2View = document.getElementById('cart-step2-view');
+    const step3View = document.getElementById('cart-step3-view');
+    const summaryBox = document.querySelector('.cart-summary-box');
+    const checkoutBtn = document.querySelector('.checkout-btn-new');
+    
+    // Step indicators
+    const steps = document.querySelectorAll('.cart-steps .step');
+    const stepLines = document.querySelectorAll('.cart-steps .step-line');
+
+    // Reset indicators
+    steps.forEach(s => s.classList.remove('active', 'done'));
+    stepLines.forEach(l => l.classList.remove('done'));
+
+    if (currentStep === 1) {
+        step1View.style.display = 'block';
+        step2View.style.display = 'none';
+        step3View.style.display = 'none';
+        if (summaryBox) summaryBox.style.display = 'block';
+        
+        steps[0].classList.add('active');
+        
+        checkoutBtn.innerHTML = '<i class="fas fa-lock" style="margin-right:8px"></i> Thanh toán ngay';
+        checkoutBtn.disabled = false;
+        checkoutBtn.style.opacity = '1';
+        checkoutBtn.style.cursor = 'pointer';
+    } else if (currentStep === 2) {
+        step1View.style.display = 'none';
+        step2View.style.display = 'block';
+        step3View.style.display = 'none';
+        if (summaryBox) summaryBox.style.display = 'block';
+        
+        steps[0].classList.add('done');
+        stepLines[0].classList.add('done');
+        steps[1].classList.add('active');
+        
+        checkoutBtn.innerHTML = '<i class="fas fa-check-circle" style="margin-right:8px"></i> Xác nhận đặt hàng';
+        checkoutBtn.disabled = false;
+        checkoutBtn.style.opacity = '1';
+        checkoutBtn.style.cursor = 'pointer';
+        
+        prefillUserInfo();
+    } else if (currentStep === 3) {
+        step1View.style.display = 'none';
+        step2View.style.display = 'none';
+        step3View.style.display = 'block';
+        if (summaryBox) summaryBox.style.display = 'none';
+        
+        steps[0].classList.add('done');
+        stepLines[0].classList.add('done');
+        steps[1].classList.add('done');
+        stepLines[1].classList.add('done');
+        steps[2].classList.add('active');
+    }
+}
+
+async function prefillUserInfo() {
+    const emailInput = document.getElementById('cust-email');
+    if (Auth.isLoggedIn()) {
+        try {
+            const user = await Auth.getProfile();
+            if (user) {
+                document.getElementById('cust-name').value = user.name || '';
+                document.getElementById('cust-phone').value = user.phone || '';
+                emailInput.value = user.email || '';
+                emailInput.readOnly = true;
+                emailInput.style.background = '#f9f9f9';
+                emailInput.style.color = '#666';
+                document.getElementById('cust-address').value = user.address || '';
+            }
+        } catch (err) {
+            console.error('Lỗi khi tải thông tin khách hàng:', err);
+        }
+    } else {
+        emailInput.readOnly = false;
+        emailInput.style.background = '#fff';
+        emailInput.style.color = '#111';
+    }
+}
+
+function goToStep(step) {
+    currentStep = step;
+    updateStepUI();
+}
+
+// Checkout Button Event Listener
+document.querySelector('.checkout-btn-new').addEventListener('click', async function() {
+    if (currentStep === 1) {
+        goToStep(2);
+    } else if (currentStep === 2) {
+        const name = document.getElementById('cust-name').value.trim();
+        const phone = document.getElementById('cust-phone').value.trim();
+        const email = document.getElementById('cust-email').value.trim();
+        const address = document.getElementById('cust-address').value.trim();
+        
+        if (!name) { alert('Vui lòng nhập họ và tên'); return; }
+        if (!phone) { alert('Vui lòng nhập số điện thoại'); return; }
+        if (!email) { alert('Vui lòng nhập địa chỉ email'); return; }
+        if (!address) { alert('Vui lòng nhập địa chỉ giao hàng'); return; }
+        
+        this.textContent = 'Đang xử lý đặt hàng...';
+        this.disabled = true;
+        
+        try {
+            let order;
+            const paymentMethod = document.querySelector('input[name="payment-method"]:checked').value;
+            
+            if (Auth.isLoggedIn()) {
+                // 1. Cập nhật thông tin profile của user (name, phone, address)
+                await Auth.updateProfile({ name, phone, address });
+                
+                // 2. Thực hiện checkout với payment method
+                order = await Orders.checkout(paymentMethod);
+            } else {
+                // Guest checkout flow
+                // 1. Load cart items
+                const items = await Cart.getCart();
+                const formattedItems = items.map(item => ({
+                    product_id: item.product_id,
+                    quantity: item.quantity
+                }));
+                // 2. Place guest order
+                order = await Orders.guestCheckout({
+                    name,
+                    phone,
+                    email,
+                    address,
+                    payment_method: paymentMethod,
+                    items: formattedItems
+                });
+                // 3. Clear guest cart locally
+                localStorage.removeItem('ox_guest_cart');
+                // Refresh cart badge
+                if (typeof UI !== 'undefined') {
+                    UI.updateCartBadge();
+                }
+            }
+            
+            // 3. Hiển thị thông tin thành công
+            const successInfo = document.getElementById('success-order-info');
+            if (successInfo) {
+                const paymentLabel = paymentMethod === 'COD' ? 'COD' : 'Chuyển khoản';
+                successInfo.innerHTML = `
+                    <div style="margin-bottom: 8px;"><strong>Mã đơn hàng:</strong> #${order.id}</div>
+                    <div style="margin-bottom: 8px;"><strong>Khách hàng:</strong> ${name}</div>
+                    <div style="margin-bottom: 8px;"><strong>Số điện thoại:</strong> ${phone}</div>
+                    <div style="margin-bottom: 8px;"><strong>Email:</strong> ${email}</div>
+                    <div style="margin-bottom: 8px;"><strong>Địa chỉ giao hàng:</strong> ${address}</div>
+                    <div style="margin-bottom: 8px;"><strong>Phương thức thanh toán:</strong> ${paymentLabel}</div>
+                    ${paymentMethod === 'BANK_TRANSFER' ? `
+                        <div style="margin-bottom: 8px; padding:10px; background:#f0f8ff; border-left:3px solid #2196F3; border-radius:4px;">
+                            <strong style="color:#1976D2;">Lưu ý:</strong> <span style="color:#555;">Vui lòng chuyển khoản đến tài khoản Vietcombank 1234567890 (OX EN PROVENCE) với nội dung: #${order.id}</span>
+                        </div>
+                    ` : ''}
+                    <div style="margin-bottom: 8px;"><strong>Tổng cộng:</strong> <span style="color:#EBC351; font-weight:700;">${formatCurrency(order.total_amount)}</span></div>
+                    <div><strong>Trạng thái:</strong> <span style="background:rgba(243,156,18,0.1); color:#f39c12; padding:3px 8px; border-radius:4px; font-size:12px; font-weight:600;">CHỜ XỬ LÝ</span></div>
+                `;
+            }
+            
+            // 4. Chuyển qua step 3
+            goToStep(3);
+        } catch (err) {
+            alert('❌ Có lỗi xảy ra: ' + err.message);
+            this.innerHTML = '<i class="fas fa-check-circle" style="margin-right:8px"></i> Xác nhận đặt hàng';
+            this.disabled = false;
+        }
+    }
+});
+
+// Load khi trang mở
+initCartAccountUI();
+loadCart();
+
+// ── Bank Transfer Payment ──────────────────────────────
+function onPaymentMethodChange() {
+    const radioButtons = document.querySelectorAll('input[name="payment-method"]');
+    const bankTransferLabel = document.getElementById('bank-transfer-label');
+    const codLabel = document.querySelector('label:has(input[value="COD"])');
+    
+    radioButtons.forEach(radio => {
+        const label = radio.closest('label');
+        if (radio.value === 'BANK_TRANSFER' && radio.checked) {
+            label.style.borderColor = '#EBC351';
+        } else if (radio.value === 'COD' && radio.checked) {
+            label.style.borderColor = '#EBC351';
+        } else {
+            label.style.borderColor = '#e0e0e0';
+        }
+    });
+}
+
+</script>
+<script>
+// Transfer info popover: generate random transfer code and show inline QR
+function generateTransferCode() {
+    return ('OX' + Math.random().toString(36).substr(2,6)).toUpperCase();
+}
+
+function showTransferInfo() {
+    const box = document.getElementById('transfer-info-box');
+    if (!box) return;
+    const code = generateTransferCode();
+    const bankName = 'Vietcombank';
+    const accountNumber = '1234567890';
+    const accountName = 'OX EN PROVENCE';
+    const bankData = `${bankName}|${accountNumber}|${accountName}|${code}`;
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(bankData)}`;
+
+    box.innerHTML = `
+        <div style="display:flex;gap:12px;align-items:center;">
+            <img src="${qrUrl}" alt="QR" style="width:100px;height:100px;object-fit:contain;border-radius:6px;background:#fff;padding:6px;"> 
+            <div style="flex:1; font-size:13px; color:#f3e9d6;">
+                <div style="font-weight:700;">${bankName}</div>
+                <div style="font-family:monospace; margin:6px 0;">${accountNumber}</div>
+                <div style="font-weight:600;">Chủ tài khoản: ${accountName}</div>
+                <div style="margin-top:8px;"><strong>Mã chuyển khoản:</strong> <span style="font-family:monospace;">${code}</span></div>
+            </div>
+        </div>
+    `;
+    box.style.display = 'block';
+}
+
+// Hide transfer info when clicking outside
+document.addEventListener('click', function(e) {
+    const box = document.getElementById('transfer-info-box');
+    const hint = document.getElementById('transfer-hint');
+    if (!box || !hint) return;
+    if (e.target === hint) return; // click on hint handled
+    if (!box.contains(e.target)) {
+        box.style.display = 'none';
+    }
+});
+</script>
+</body>
+</html>
+</body>
+</html>
+
